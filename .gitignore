@@ -29,3 +29,6 @@ talk-assets/deck/img/*
 !talk-assets/deck/img/p2-5.png
 !talk-assets/deck/img/case-study.png
 .firebase/
+!talk-assets/deck/img/app-landing.png
+!talk-assets/deck/img/app-chat.png
+!talk-assets/Building-Production-Ready-RAG-Apps.pptx

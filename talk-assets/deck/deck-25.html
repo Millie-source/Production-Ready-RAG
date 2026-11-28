@@ -279,19 +279,21 @@
 <section class="slide">
   <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
   <div class="content">
-    <h2 style="margin-top:70px">Demo: what we'll <em>ask it</em></h2>
-    <div class="row">
-      <div class="col"><p class="kicker">In the document → retrieval</p>
+    <h2 style="margin-top:62px">Demo: <em>one tap</em>, zero typing</h2>
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1.25;position:relative;height:560px">
+        <img src="img/app-landing.png" style="position:absolute;left:0;top:0;width:76%;border-radius:14px;border:3px solid #fff">
+        <img src="img/app-chat.png" style="position:absolute;right:0;top:200px;width:76%;border-radius:14px;border:3px solid var(--magenta)">
+        <span class="badge m" style="position:absolute;left:12px;bottom:6px">bwai26-rag.vercel.app</span>
+      </div>
+      <div class="col">
+        <p class="kicker">In the document → retrieval</p>
         <div class="q">What are the six areas of the roadmap?</div>
         <div class="q">Which tools are recommended for ETL and orchestration?</div>
-        <div class="q">Which Python libraries connect to databases?</div>
         <div class="q">I'm a beginner. Where should I start?</div>
-        <div class="q">Where can I practise with real projects?</div>
-      </div>
-      <div class="col"><p class="kicker" style="color:var(--purple2)">Not in the document → grounding</p>
-        <div class="q no">What is the capital of France?</div>
+        <p class="kicker" style="color:var(--purple2);margin-top:18px">Not in the document → grounding</p>
         <div class="q no">What does the roadmap recommend for Apache Kafka?</div>
-        <div class="card m" style="margin-top:22px"><h3>Compare live</h3><p>Ask plain Gemini the Kafka question: it answers confidently. The RAG app says <b>"I don't know based on the provided document."</b> That's the difference.</p></div>
+        <div class="tip" style="margin-top:16px;font-size:18px"><b>Compare live:</b> plain Gemini answers the Kafka question confidently. The RAG app says <b>"I don't know based on the provided document."</b></div>
       </div>
     </div>
   </div>

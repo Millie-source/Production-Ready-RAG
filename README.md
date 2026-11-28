@@ -4,7 +4,6 @@ Document Q&A assistant powered by Retrieval-Augmented Generation (RAG). Behind t
 
 **Live demo:** https://bwai26-rag.vercel.app
 
-Built for the talk *Building Production-Ready RAG Apps: Deploying Angular & Gemini on Firebase* (Women in Tech Summit Kenya 2026). Slides: [`talk-assets/Building-Production-Ready-RAG-Apps-25.pdf`](talk-assets/Building-Production-Ready-RAG-Apps-25.pdf).
 
 ## How it works
 

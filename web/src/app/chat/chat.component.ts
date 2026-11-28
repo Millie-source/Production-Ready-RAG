@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RagService } from '../services/rag.service';
-import { CHAT_STORAGE_KEY, SAMPLE_QUESTIONS, SampleQuestion } from '../questions';
+import { CHAT_STORAGE_KEY, DOCUMENT_LABEL, SAMPLE_QUESTIONS, SampleQuestion } from '../questions';
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string; isError?: boolean };
 type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
@@ -27,7 +27,7 @@ type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
           <span class="status" [ngClass]="indexStatus" role="status" aria-live="polite">
             <ng-container [ngSwitch]="indexStatus">
               <ng-container *ngSwitchCase="'ready'"><span class="dot" aria-hidden="true">●</span> READY</ng-container>
-              <ng-container *ngSwitchCase="'building'"><span class="spin" aria-hidden="true">◌</span> INDEXING...</ng-container>
+              <ng-container *ngSwitchCase="'building'"><span class="spin" aria-hidden="true">◌</span> INDEXING AGENDA...</ng-container>
               <ng-container *ngSwitchDefault><span aria-hidden="true">●</span> {{ indexStatus === 'error' ? 'ERROR' : 'MISSING' }}</ng-container>
             </ng-container>
           </span>
@@ -40,7 +40,7 @@ type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
       <!-- Feed -->
       <main class="feed" #feed>
         <section *ngIf="!messages.length" class="empty">
-          <span class="label">STORY.PDF · PYTHON FOR DATA ENGINEERING</span>
+          <span class="label">{{ documentLabel }}</span>
           <h1>Select a question to query the document</h1>
           <div class="grid">
             <button
@@ -63,7 +63,7 @@ type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
             <div *ngIf="m.role === 'user'" class="bubble">{{ m.content }}</div>
             <article *ngIf="m.role === 'assistant'" class="answer" [class.error]="m.isError">
               <div class="answer-head">
-                <span class="label">{{ m.isError ? 'NOTICE' : 'DOCUMENT ANSWER' }}</span>
+                <span class="label">{{ m.isError ? 'NOTICE' : 'VERIFIED AGENDA ANSWER' }}</span>
                 <button *ngIf="!m.isError" type="button" class="copy" (click)="copy(m.content, i)">
                   {{ copiedIndex === i ? 'COPIED ✓' : 'COPY' }}
                 </button>
@@ -73,7 +73,7 @@ type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
           </div>
 
           <div *ngIf="isSending" class="row">
-            <div class="loading" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span>Retrieving verified passages...</div>
+            <div class="loading" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span>Retrieving verified summit sessions...</div>
           </div>
         </div>
       </main>
@@ -100,7 +100,7 @@ type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
             autocomplete="off"
             [(ngModel)]="draft"
             [disabled]="indexStatus !== 'ready'"
-            [placeholder]="indexStatus === 'ready' ? 'Ask the document anything…' : 'Indexing the document…'"
+            [placeholder]="indexStatus === 'ready' ? 'Ask anything about the summit sessions…' : 'Indexing the agenda…'"
           />
           <button type="submit" class="ask" [disabled]="!draft.trim() || isSending || indexStatus !== 'ready'">ASK →</button>
         </form>
@@ -111,7 +111,7 @@ type IndexStatus = 'ready' | 'building' | 'error' | 'missing';
     `
       :host {
         --plum: #35234e; --plum-card: #28193d; --plum-deep: #241538; --orange: #ff8a00; --cream: #fde68a; --text: #fffbeb;
-        --green: #34d399; --gold: #fbbf24; --line: rgba(255, 138, 0, 0.25);
+        --green: #34d399; --gold: #fbbf24; --line: rgba(255, 138, 0, 0.3);
         --serif: 'Playfair Display', 'Fraunces', Georgia, serif;
         --mono: 'Space Mono', 'Inter', ui-monospace, monospace;
         display: block;
@@ -216,6 +216,7 @@ export class ChatComponent implements OnInit, AfterViewChecked {
   @ViewChild('feed') private feed?: ElementRef<HTMLElement>;
 
   readonly sampleQuestions: SampleQuestion[] = SAMPLE_QUESTIONS;
+  readonly documentLabel = DOCUMENT_LABEL;
   messages: ChatMessage[] = [];
   draft = '';
   indexStatus: IndexStatus = 'building';
@@ -248,9 +249,14 @@ export class ChatComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  /** Split into paragraphs and strip light markdown (**bold**, *italic*, "* " bullets) for clean plain-text display. */
   paragraphs(text: string): string[] {
-    const parts = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-    return parts.length ? parts : [text];
+    const clean = text
+      .replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/^(\s*)[*-]\s+/gm, '$1• ')
+      .replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=[\s).,:;!?]|$)/gm, '$1$2');
+    const parts = clean.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    return parts.length ? parts : [clean];
   }
 
   private sleep(ms: number) {

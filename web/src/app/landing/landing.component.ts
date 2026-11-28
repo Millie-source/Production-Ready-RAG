@@ -3,9 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { CHAT_STORAGE_KEY, SAMPLE_QUESTIONS } from '../questions';
 
-type Tile =
-  | { kind: 'image'; row: number; col: number; framed: boolean }
-  | { kind: 'card'; label: string; value: string };
+type Tile = { label: string; value: string; framed: boolean; tone: 'plain' | 'orange' | 'cream' };
 
 type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId?: string };
 
@@ -27,32 +25,28 @@ type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId
           <button type="button" class="menu-btn" (click)="openMenu()" [attr.aria-expanded]="menuOpen" aria-controls="menu">
             MENU <span aria-hidden="true">•</span>
           </button>
-          <button type="button" class="cta-pill" (click)="goChat()">START ASKING</button>
+          <button type="button" class="cta-pill" (click)="goChat()">LAUNCH DEMO →</button>
         </nav>
       </header>
 
       <main class="hero">
-        <h1 class="wordmark">TAMBUA</h1>
-        <p class="subtitle">Grounded document intelligence — select a question or ask your own.</p>
+        <h1 class="wordmark">TAMBUA <span class="rag">RAG</span></h1>
+        <p class="subtitle">Grounded AI for Women in Tech Summit Kenya 2026 — tap a question or ask anything about the sessions.</p>
 
         <!-- 3x3 collage preview -->
-        <button type="button" class="collage" (click)="openPreview()" aria-label="Preview the reference document and sample questions">
+        <button type="button" class="collage" (click)="openPreview()" aria-label="Preview the summit agenda and sample questions">
           <span
-            *ngFor="let t of tiles; let i = index"
+            *ngFor="let t of tiles"
             class="tile"
-            [class.card]="t.kind === 'card'"
-            [class.framed]="t.kind === 'image' && t.framed"
-            [style.background-image]="t.kind === 'image' && !imageMissing ? 'url(' + previewSrc + ')' : null"
-            [style.background-position]="t.kind === 'image' ? (t.col * 50) + '% ' + (t.row * 50) + '%' : null"
+            [class.framed]="t.framed"
+            [class.orange]="t.tone === 'orange'"
+            [class.cream]="t.tone === 'cream'"
           >
-            <ng-container *ngIf="t.kind === 'card'">
-              <small>{{ t.label }}</small>
-              <strong>{{ t.value }}</strong>
-            </ng-container>
+            <small>{{ t.label }}</small>
+            <strong>{{ t.value }}</strong>
           </span>
-          <span class="zoom" aria-hidden="true">VIEW SHEET ↗</span>
+          <span class="zoom" aria-hidden="true">VIEW AGENDA ↗</span>
         </button>
-        <img [src]="previewSrc" alt="" class="probe" (error)="imageMissing = true" />
 
         <!-- Quick links -->
         <nav class="links" aria-label="Quick links">
@@ -82,24 +76,24 @@ type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId
         </div>
         <ol class="menu-items">
           <li><button type="button" (click)="goChat()" [attr.tabindex]="menuOpen ? 0 : -1"><span>01.</span> Interactive Document Chat</button></li>
-          <li><button type="button" (click)="openPreview()" [attr.tabindex]="menuOpen ? 0 : -1"><span>02.</span> Preview Sample Questions</button></li>
-          <li><button type="button" (click)="openHow()" [attr.tabindex]="menuOpen ? 0 : -1"><span>03.</span> Behind the Scenes: How RAG Works</button></li>
+          <li><button type="button" (click)="openPreview()" [attr.tabindex]="menuOpen ? 0 : -1"><span>02.</span> Agenda Preview</button></li>
+          <li><button type="button" (click)="openHow()" [attr.tabindex]="menuOpen ? 0 : -1"><span>03.</span> How RAG Works</button></li>
           <li><button type="button" (click)="resetSession()" [attr.tabindex]="menuOpen ? 0 : -1"><span>04.</span> Reset Session</button></li>
         </ol>
         <p class="menu-foot" role="status" aria-live="polite">{{ resetNote }}</p>
       </div>
 
       <!-- Lightbox: reference sheet + sample questions -->
-      <div *ngIf="previewOpen" class="modal" role="dialog" aria-modal="true" aria-label="Reference sheet and sample questions" (click)="closeModals()">
+      <div *ngIf="previewOpen" class="modal" role="dialog" aria-modal="true" aria-label="Summit agenda and sample questions" (click)="closeModals()">
         <div class="modal-card wide" (click)="$event.stopPropagation()">
           <div class="modal-head">
-            <span class="label">REFERENCE SHEET</span>
+            <span class="label">SUMMIT REFERENCE SHEET</span>
             <button type="button" class="cta-pill ghost" (click)="closeModals()">CLOSE ×</button>
           </div>
           <div class="sheet">
-            <img *ngIf="!imageMissing" [src]="previewSrc" alt="Python for Data Engineering roadmap: the loaded document" />
+            <img *ngIf="!imageMissing" [src]="previewSrc" alt="Women in Tech Summit Kenya 2026 agenda: the loaded document" (error)="imageMissing = true" />
             <div class="sheet-qs">
-              <span class="label">TRY ASKING</span>
+              <span class="label">TAP TO ASK</span>
               <button type="button" class="q" *ngFor="let q of questions" (click)="goChat(q.id)">
                 <small>{{ q.category }}</small>{{ q.text }}
               </button>
@@ -117,7 +111,7 @@ type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId
           </div>
           <h2 class="how-title">How RAG works</h2>
           <ol class="how">
-            <li><b>Ingest</b> The PDF is read and fingerprinted (SHA-256), so it's never re-processed if unchanged.</li>
+            <li><b>Ingest</b> The agenda PDF is read and fingerprinted (SHA-256), so it's never re-processed if unchanged.</li>
             <li><b>Chunk</b> Text is split into 1,200-character windows with 200 characters of overlap.</li>
             <li><b>Embed</b> Each chunk becomes a vector with gemini-embedding-001.</li>
             <li><b>Retrieve</b> Your question is embedded too; the closest chunks win (cosine similarity).</li>
@@ -160,6 +154,7 @@ type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId
 
       /* Hero */
       .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6vh 20px 48px; }
+      .wordmark .rag { font-style: italic; }
       .wordmark {
         font-family: var(--serif); font-weight: 400; color: var(--orange); margin: 0;
         font-size: clamp(3.5rem, 11vw, 7rem); line-height: 0.95; letter-spacing: -0.02em;
@@ -172,23 +167,24 @@ type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId
         grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6px; padding: 0;
       }
       .tile {
-        position: relative; background-color: var(--plum-deep); background-size: 300% 300%; background-repeat: no-repeat;
+        position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px;
+        padding: 8px; text-align: center; background: var(--surface); border: 1px solid var(--line);
         border-radius: 4px; transition: transform 0.25s ease;
       }
+      .tile small { font-size: 9px; letter-spacing: 0.12em; color: var(--cream); line-height: 1.3; }
+      .tile strong { font-family: var(--serif); font-weight: 400; color: var(--orange); font-size: clamp(13px, 3.6vw, 19px); line-height: 1.15; }
+      .tile.orange { background: var(--orange); border-color: var(--orange); }
+      .tile.orange small, .tile.orange strong { color: var(--plum-deep); }
+      .tile.cream { background: var(--text); border-color: var(--text); }
+      .tile.cream small { color: #8a4b00; }
+      .tile.cream strong { color: var(--plum); }
       .tile.framed { outline: 3px solid #fff; outline-offset: -3px; transform: translate(4px, -4px); }
-      .tile.card {
-        display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px;
-        background: var(--surface); border: 1px solid var(--line);
-      }
-      .tile.card small { font-size: 9px; letter-spacing: 0.12em; color: var(--cream); }
-      .tile.card strong { font-family: var(--serif); font-weight: 400; color: var(--orange); font-size: clamp(14px, 4vw, 22px); line-height: 1.1; }
       .collage:hover .tile.framed { transform: translate(6px, -6px); }
       .collage:hover .tile:not(.framed) { transform: scale(0.98); }
       .zoom {
         position: absolute; right: -6px; bottom: -14px; font-size: 10px; letter-spacing: 0.12em; font-weight: 700;
         color: var(--plum); background: var(--orange); padding: 6px 10px; border-radius: 999px;
       }
-      .probe { display: none; }
 
       /* Quick links */
       .links { margin-top: 44px; display: flex; flex-direction: column; gap: 10px; }
@@ -240,7 +236,7 @@ type QuickLink = { label: string; action: 'chat' | 'preview' | 'how'; questionId
       .how b { display: block; color: var(--cream); letter-spacing: 0.08em; font-size: 12px; text-transform: uppercase; }
 
       @media (min-width: 768px) {
-        .collage { max-width: 420px; gap: 8px; }
+        .collage { max-width: 380px; gap: 8px; }
         .subtitle { font-size: 15px; }
       }
       @media (max-width: 720px) {
@@ -260,27 +256,26 @@ export class LandingComponent {
   howOpen = false;
   resetNote = '';
 
-  /** Image slices on the corners + centre (alternately framed), info cards on the edges. */
+  /** Preview tiles: Day 1 / Day 2 tracks, sample questions, RAG pipeline. Framed tiles alternate. */
   readonly tiles: Tile[] = [
-    { kind: 'image', row: 0, col: 0, framed: true },
-    { kind: 'card', label: 'AREAS', value: '6' },
-    { kind: 'image', row: 0, col: 2, framed: false },
-    { kind: 'card', label: 'RESOURCES', value: '30' },
-    { kind: 'image', row: 1, col: 1, framed: true },
-    { kind: 'card', label: 'ASK', value: 'ETL tools?' },
-    { kind: 'image', row: 2, col: 0, framed: false },
-    { kind: 'card', label: 'ANSWERS', value: 'Grounded' },
-    { kind: 'image', row: 2, col: 2, framed: true },
+    { label: 'DAY 1 · FRI 27', value: 'Leadership & Impact', framed: true, tone: 'cream' },
+    { label: 'ASK', value: 'Who speaks on Multi-Agent AI?', framed: false, tone: 'plain' },
+    { label: 'DAY 2 · SAT 28', value: 'Upskill & Mentorship', framed: true, tone: 'cream' },
+    { label: 'RAG STEP 1', value: 'Chunk the agenda', framed: false, tone: 'plain' },
+    { label: 'TODAY 15:05', value: 'Cloud RAG vs on-prem AI', framed: true, tone: 'orange' },
+    { label: 'RAG STEP 2', value: 'Retrieve sessions', framed: false, tone: 'plain' },
+    { label: 'ASK', value: 'What is next after 15:50?', framed: true, tone: 'plain' },
+    { label: 'RAG STEP 3', value: 'Grounded answer', framed: false, tone: 'plain' },
+    { label: 'TEST · IT REFUSES', value: 'Wi-Fi password?', framed: true, tone: 'cream' },
   ];
 
   readonly linksTop: QuickLink[] = [
-    { label: 'Six Roadmap Areas', action: 'chat', questionId: 'areas' },
-    { label: 'How RAG Works', action: 'how' },
-    { label: 'Sample Questions', action: 'preview' },
+    { label: 'AI & Fintech', action: 'chat', questionId: 'ai-fintech' },
+    { label: 'Governance & Trust', action: 'chat', questionId: 'governance' },
   ];
   readonly linksBottom: QuickLink[] = [
-    { label: 'Try Live Demo', action: 'chat' },
-    { label: 'Zero Hallucinations', action: 'chat', questionId: 'kafka' },
+    { label: 'Boardroom & Wealth', action: 'chat', questionId: 'wealth' },
+    { label: 'Next Up Today', action: 'chat', questionId: 'next-up' },
   ];
 
   constructor(private router: Router) {}

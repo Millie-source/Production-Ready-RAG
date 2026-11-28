@@ -89,6 +89,11 @@ function chunkText(text: string, chunkSize = 1200, overlap = 200): string[] {
   return chunks;
 }
 
+// Current date/time in Nairobi, so questions like "what is on today?" resolve correctly.
+function nowInNairobi(): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+}
+
 function cosineSimilarity(a: number[], b: number[]): number {
   let dot = 0;
   let na = 0;
@@ -322,6 +327,7 @@ export const chatWithRag = functions.https.onCall({ ...CALLABLE_OPTIONS, timeout
 
   const prompt = `You are a helpful assistant that answers questions using ONLY the provided document excerpts.
 If the answer cannot be found in the excerpts, say: "I don't know based on the provided document."
+Today (Africa/Nairobi time) is ${nowInNairobi()}. Use this only to interpret words like "today", "now" or "next"; every fact must still come from the excerpts.
 
 Question:
 ${userMessage}

@@ -38,6 +38,11 @@ async function gemini(model, method, body, timeoutMs = MODEL_TIMEOUT_MS) {
   return res.json();
 }
 
+// Current date/time in Nairobi, so questions like "what is on today?" resolve correctly.
+function nowInNairobi() {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+}
+
 function cosineSimilarity(a, b) {
   let dot = 0, na = 0, nb = 0;
   const len = Math.min(a.length, b.length);
@@ -102,6 +107,7 @@ async function answer(message, topK = 6) {
   // 3. Generate: grounded prompt with an explicit "I don't know" escape hatch.
   const prompt = `You are a helpful assistant that answers questions using ONLY the provided document excerpts.
 If the answer cannot be found in the excerpts, say: "I don't know based on the provided document."
+Today (Africa/Nairobi time) is ${nowInNairobi()}. Use this only to interpret words like "today", "now" or "next"; every fact must still come from the excerpts.
 
 Question:
 ${userMessage}

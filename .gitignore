@@ -1,0 +1,31 @@
+# Local secrets — never commit
+functions/.env
+functions/.env.*
+functions/.secret.local
+
+# Logs
+*-debug.log
+
+# Dependencies & build output
+node_modules/
+dist/
+.angular/
+functions/lib/
+
+# Vercel local state
+vercel/.vercel/
+vercel/.env*
+vercel/public/
+
+# Large generated talk files (keep the 25-slide PDF + deck source)
+talk-assets/*.pptx
+talk-assets/Building-Production-Ready-RAG-Apps-UPDATED.pdf
+talk-assets/Building-Production-Ready-RAG-Apps-45min.pdf
+talk-assets/deck/png/
+talk-assets/deck/check-*.png
+talk-assets/deck/img/*
+!talk-assets/deck/img/p1-0.png
+!talk-assets/deck/img/p1-1.png
+!talk-assets/deck/img/p2-5.png
+!talk-assets/deck/img/case-study.png
+.firebase/

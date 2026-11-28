@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Building Production-Ready RAG Apps · WIT Summit Kenya 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+  @page { size: 1600px 900px; margin: 0; }
+  :root {
+    --purple: #4a1d6e; --purple2: #5b2a86; --magenta: #a3307a; --pink: #b8378a;
+    --lilac: #d9a6d9; --bg: #f1eef8; --ink: #3a2a4a; --code: #24113a; --soft: #e6def3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Poppins', Arial, sans-serif; color: var(--ink); background: #888; }
+  .slide {
+    width: 1600px; height: 900px; position: relative; overflow: hidden;
+    background: var(--bg) url('img/p1-0.png') center/cover; page-break-after: always; break-after: page;
+    padding: 70px 90px 90px;
+  }
+  .slide.dark { background: var(--purple); color: #fff; }
+  .slide.dark::before { content: ''; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 50px 50px; }
+  .slide.magenta { background: var(--magenta); color: #fff; }
+  .logo { position: absolute; top: 34px; left: 54px; font-family: Georgia, serif; font-weight: 700; color: var(--purple); line-height: 1; z-index: 3; }
+  .logo .crown { color: var(--magenta); font-size: 26px; margin-right: 8px; vertical-align: -3px; }
+  .logo b { font-size: 20px; letter-spacing: .5px; }
+  .logo small { display: block; font-family: 'Poppins', sans-serif; font-size: 11px; letter-spacing: 4px; color: var(--magenta); margin: 4px 0 0 36px; font-weight: 600; }
+  .dark .logo, .magenta .logo { color: #fff; } .dark .logo small, .magenta .logo small { color: var(--lilac); }
+  .squares { position: absolute; top: 32px; right: 54px; width: 40px; height: 40px; z-index: 3; }
+  .squares::before, .squares::after { content: ''; position: absolute; width: 20px; height: 20px; }
+  .squares::before { left: 0; top: 0; background: var(--magenta); } .squares::after { left: 20px; top: 20px; background: var(--lilac); }
+  .foot { position: absolute; bottom: 30px; left: 54px; font-size: 15px; color: var(--purple2); z-index: 3; }
+  .num { position: absolute; bottom: 28px; right: 54px; font-weight: 700; font-size: 17px; color: #111; z-index: 3; }
+  .dark .foot, .magenta .foot { color: var(--lilac); } .dark .num, .magenta .num { color: #fff; }
+  .content { position: relative; z-index: 2; height: 100%; }
+  h1.big { font-family: 'Anton', Impact, sans-serif; font-weight: 400; text-transform: uppercase; color: var(--purple); line-height: .98; letter-spacing: .5px; }
+  h2 { font-weight: 700; font-size: 52px; line-height: 1.12; color: var(--purple); margin: 30px 0 22px; }
+  h2 em, h1 em { color: var(--magenta); font-style: italic; }
+  .dark h2, .magenta h2 { color: #fff; } .dark h2 em { color: var(--lilac); }
+  p.lead { font-size: 25px; line-height: 1.55; font-weight: 300; max-width: 1150px; }
+  .kicker { color: var(--magenta); font-weight: 700; letter-spacing: 3px; font-size: 17px; text-transform: uppercase; }
+  .row { display: flex; gap: 28px; } .col { flex: 1; }
+  .card { background: #fff; border-radius: 22px; padding: 26px 30px; box-shadow: 0 10px 30px rgba(74,29,110,.10); }
+  .card h3 { font-size: 25px; color: var(--purple); margin-bottom: 10px; }
+  .card.m { background: var(--magenta); color: #fff; } .card.m h3 { color: #fff; }
+  .card.p { background: var(--purple2); color: #fff; } .card.p h3 { color: #fff; }
+  .card p, .card li { font-size: 19px; line-height: 1.5; }
+  ul.ticks { list-style: none; } ul.ticks li { font-size: 22px; line-height: 1.45; margin: 12px 0; padding-left: 40px; position: relative; }
+  ul.ticks li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--magenta); font-weight: 700; }
+  .dark ul.ticks li::before, .card.m ul.ticks li::before, .card.p ul.ticks li::before { color: var(--lilac); }
+  .code { background: var(--code); border-radius: 22px; padding: 22px 30px 26px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 18.5px; line-height: 1.55; color: #f2a6d6; white-space: pre; box-shadow: 0 14px 40px rgba(36,17,58,.25); }
+  .code .dots { display: block; color: #9c86b5; font-size: 14px; margin-bottom: 10px; font-family: 'JetBrains Mono', monospace; }
+  .code .dots i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .c { color: #8f7aa8; } .w { color: #f4ecff; } .y { color: #ffd479; }
+  .step { display: flex; gap: 18px; margin: 0 0 26px; } .step .n { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--magenta); color: #fff; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .step:nth-child(2) .n { background: var(--purple2); }
+  .step h4 { font-size: 23px; color: var(--purple); } .step p { font-size: 18px; line-height: 1.45; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(74,29,110,.10); }
+  th { background: var(--purple); color: #fff; text-align: left; font-size: 19px; padding: 14px 20px; }
+  td { font-size: 18px; padding: 12px 20px; border-top: 1px solid var(--soft); line-height: 1.4; vertical-align: top; }
+  td:first-child { font-weight: 600; color: var(--purple); }
+  tr:nth-child(even) td { background: #faf8fd; }
+  .pill { display: inline-block; border: 2px dashed var(--magenta); color: var(--magenta); border-radius: 30px; padding: 7px 20px; font-weight: 600; font-size: 16px; background: #fbeef7; }
+  .tip { background: #f9e6f3; border: 2px solid var(--magenta); border-radius: 18px; padding: 18px 26px; font-size: 20px; line-height: 1.5; }
+  .tip b { color: var(--magenta); }
+  .section-num { font-family: 'Anton', Impact, sans-serif; font-size: 330px; color: var(--magenta); line-height: 1; position: absolute; left: 330px; top: 170px; }
+  .section-title { position: absolute; left: 690px; top: 260px; }
+  .section-title h1 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 120px; line-height: 1; text-transform: uppercase; color: #fff; }
+  .section-title p { font-size: 32px; color: var(--lilac); font-weight: 300; margin-top: 18px; }
+  .arrows { position: absolute; display: flex; gap: 0; } .arrows span { width: 0; height: 0; border-top: 16px solid transparent; border-bottom: 16px solid transparent; border-left: 34px solid var(--magenta); }
+  .arrows span:nth-child(even) { border-left-color: var(--lilac); }
+  .diagram img { width: 100%; border-radius: 16px; box-shadow: 0 10px 30px rgba(74,29,110,.15); background: #fff; }
+  .flow { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+  .flow .b { background: #fff; border: 2px solid var(--purple2); border-radius: 14px; padding: 16px 18px; font-weight: 600; font-size: 19px; color: var(--purple); text-align: center; flex: 1; }
+  .flow .b small { display: block; font-weight: 400; font-size: 14px; color: var(--ink); margin-top: 4px; }
+  .flow .b.hi { border-color: var(--magenta); background: #fbeef7; }
+  .flow .a { color: var(--magenta); font-size: 30px; font-weight: 700; }
+  .stat { font-family: 'Anton', Impact, sans-serif; font-size: 96px; color: var(--purple); line-height: 1; }
+  .badge { display: inline-block; background: var(--purple); color: #fff; border-radius: 30px; padding: 6px 18px; font-size: 15px; font-weight: 600; }
+  .badge.m { background: var(--magenta); }
+  .q { background: #fff; border-left: 6px solid var(--magenta); border-radius: 12px; padding: 13px 20px; font-size: 20px; margin: 10px 0; box-shadow: 0 6px 18px rgba(74,29,110,.08); }
+  .q.no { border-left-color: var(--purple2); }
+  .mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: .92em; color: var(--magenta); }
+  .dark .mono { color: #f2a6d6; }
+  .note { font-size: 16px; color: #6b5a7c; font-style: italic; }
+  /* flat style: PDF viewers render CSS shadows inconsistently */
+  * { box-shadow: none !important; }
+  .card, table, .q, .diagram img, .code { border: 1.5px solid #e0d4ee; }
+  .card.m { border-color: #a3307a; } .card.p { border-color: #5b2a86; } .code { border-color: #24113a; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. TITLE ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div>
+  <div style="position:absolute;top:0;right:0;width:160px;height:100px;background:conic-gradient(var(--magenta) 0 25%, transparent 0 50%, var(--magenta) 0 75%, transparent 0) 0 0/66px 33px;opacity:.85"></div>
+  <div class="content">
+    <p class="kicker" style="margin-top:100px">Women in Tech Summit Kenya 2026 &nbsp;·&nbsp; Thrive. Build. Govern.</p>
+    <h1 class="big" style="font-size:112px;margin-top:14px;max-width:900px">Building Production-Ready RAG Apps</h1>
+    <p style="font-size:36px;color:var(--magenta);font-weight:600;margin-top:34px">Deploying Angular &amp; Gemini on Firebase</p>
+    <div class="arrows" style="position:static;margin:22px 0"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <p style="font-size:26px;font-weight:700;color:var(--purple)">Morara Millicent</p>
+    <p style="font-size:21px">Data Scientist &amp; MLOps Engineer</p>
+  </div>
+  <img src="img/p1-1.png" style="position:absolute;right:36px;top:148px;width:466px;height:502px;object-fit:cover;border-left:14px solid var(--magenta)">
+  <div style="position:absolute;left:0;right:0;bottom:0;height:82px;background:var(--purple);color:#fff;font-weight:600;font-size:20px;display:flex;align-items:center;padding-left:66px">Nov 27–28, 2026 &nbsp;|&nbsp; iHub, Jahazi Building, Lavington, Nairobi &nbsp;|&nbsp; #WomeninTechSummitKenya2026</div>
+</section>
+
+<!-- ============ 2. SPEAKER ============ -->
+<section class="slide">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:394px;background:var(--magenta)"></div>
+  <div class="logo" style="color:#fff"><span class="crown" style="color:#fff">♛</span><b>WOMEN IN TECH</b><small style="color:var(--lilac)">SUMMIT KENYA</small></div>
+  <div style="position:absolute;left:190px;top:270px;font-family:Anton,Impact;font-size:240px;color:#fff;transform:rotate(-90deg);transform-origin:left top;top:700px;left:120px">2026</div>
+  <div class="squares"></div>
+  <div class="content" style="margin-left:300px">
+    <div class="card" style="max-width:720px;margin-top:70px;font-style:italic;font-size:21px;border-radius:40px">Today: a live demo of an AI chatbot that answers questions from a document, then how it's built, how I shipped it under real constraints, and what "production-ready" really means.</div>
+    <h2 style="font-size:66px;margin-top:70px">Meet <em>Morara<br>Millicent</em></h2>
+    <p style="font-size:28px;font-weight:700;color:var(--purple)">Data Scientist &amp; MLOps Engineer</p>
+    <p class="lead" style="max-width:600px;margin-top:14px">3rd time at iHub Jahazi: Angular Konnekt (attendee), NG Kenya (attendee), and today, Women in Tech Summit Kenya, as a <b>speaker</b>.</p>
+  </div>
+  <img src="img/p2-5.png" style="position:absolute;right:66px;top:318px;width:276px;height:332px;object-fit:cover;border:5px solid var(--magenta);border-radius:22px">
+  <div class="foot" style="color:#fff">#WomeninTechSummitKenya2026</div><div class="num">2</div>
+</section>
+
+<!-- ============ 3. PLAN ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:80px"><em>Today's</em> plan: from problem<br>to <em>production</em></h2>
+    <div class="row" style="margin-top:50px">
+      <div class="col card m"><p class="kicker" style="color:var(--lilac)">0 – 15 min</p><h3 style="font-size:34px">01 Why RAG</h3><ul class="ticks"><li>Why chatbots hallucinate</li><li>Grounding, fine-tuning vs RAG</li><li>5 types of RAG</li><li>Live demo</li></ul></div>
+      <div class="col card p"><p class="kicker" style="color:var(--lilac)">15 – 30 min</p><h3 style="font-size:34px">02 Inside the code</h3><ul class="ticks"><li>Open the IDE</li><li>Ingest · chunk · embed · retrieve · generate</li><li>Sample vs production</li><li>My own code review</li></ul></div>
+      <div class="col card m"><p class="kicker" style="color:var(--lilac)">30 – 45 min</p><h3 style="font-size:34px">03 Production</h3><ul class="ticks"><li>Shipping under constraints</li><li>Auth, cost, latency, downtime</li><li>Thrive · Build · Govern</li><li>Scan &amp; try it</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">3</div>
+</section>
+
+<!-- ============ 4. PROBLEM ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div style="position:absolute;left:274px;top:0;width:418px;height:734px;background:var(--magenta)"></div>
+  <div style="position:absolute;left:470px;top:404px;width:294px;height:308px;background:#fff;border:2px solid var(--magenta);display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="mono" style="font-size:30px;font-weight:600">your-doc.pdf</span><span style="font-size:18px">not in the training data</span></div>
+  <div class="card" style="position:absolute;left:90px;top:538px;width:410px;font-style:italic;font-size:21px">"What does my exam paper say about estimators?"</div>
+  <div class="content" style="margin-left:700px">
+    <h2 style="margin-top:80px;font-size:56px">AI models don't know<br><em>your documents</em></h2>
+    <p class="lead" style="font-size:22px">A model answers from patterns learned in training. Its weights are <b>frozen</b>: it doesn't learn from your chats, and your private PDF was never part of its training.</p>
+    <ul class="ticks" style="margin-top:22px"><li>It can't cite what it has never read.</li><li>Ask anyway and it may <b>hallucinate</b>: a fluent answer that only sounds right.</li><li>Pasting the whole document into every prompt is slow, costly and doesn't scale.</li></ul>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">4</div>
+</section>
+
+<!-- ============ 5. FINE-TUNE VS RAG ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Foundation models: two ways to <em>specialise</em></h2>
+    <p class="lead" style="font-size:22px;margin-bottom:28px">LLMs are trained on broad data and learn general patterns. To make them useful on <i>your</i> domain, you either change the model or change what it sees.</p>
+    <table>
+      <tr><th style="width:22%"></th><th>Fine-tuning</th><th>RAG (Retrieval-Augmented Generation)</th></tr>
+      <tr><td>What changes</td><td>The model's weights</td><td>The prompt: retrieved context is added at question time</td></tr>
+      <tr><td>Best for</td><td>Style, format, domain behaviour</td><td>Facts, private and frequently changing data</td></tr>
+      <tr><td>Updating knowledge</td><td>Retrain the model</td><td>Swap the document, re-index</td></tr>
+      <tr><td>Cost &amp; effort</td><td>High (data prep, GPUs, evaluation)</td><td>Low (embeddings + a vector search)</td></tr>
+      <tr><td>Can cite sources?</td><td>No</td><td>Yes: it returns the chunks it used</td></tr>
+    </table>
+    <div class="tip" style="margin-top:28px"><b>Rule of thumb:</b> fine-tuning teaches the model <i>how</i> to speak; RAG gives it <i>what</i> to say.</div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">5</div>
+</section>
+
+<!-- ============ 6. GROUNDING ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Grounding: tie every answer to a <em>verifiable source</em></h2>
+    <div class="row" style="margin-top:34px">
+      <div class="col">
+        <p class="lead" style="font-size:23px"><b>Grounding</b> limits the model to a specific scope and verifiable sources. It gives the model access to specific data and tethers its output to it, so it invents less.</p>
+        <p class="lead" style="font-size:23px;margin-top:20px"><b>RAG</b> is how you ground in practice:</p>
+        <div class="step" style="margin-top:20px"><div class="n">1</div><div><h4>Retrieve</h4><p>Search your data for the most relevant snippets.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Augment</h4><p>Pass them to Gemini as explicit context, with the instruction <i>"answer only from these"</i>.</p></div></div>
+      </div>
+      <div class="col">
+        <div class="card m"><h3>Live proof</h3><p style="font-size:21px">Q: <i>"What is the capital of France?"</i></p><p style="font-size:21px;margin-top:10px">A: <b>"I don't know based on the provided document."</b></p></div>
+        <div class="tip" style="margin-top:26px"><b>Engineer's caveat:</b> the prompt <i>instructs</i>; it doesn't <i>force</i>. Grounding reduces invented content; it doesn't eliminate it. That's why we <b>evaluate</b>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">6</div>
+</section>
+
+<!-- ============ 7. RAG IN THREE MOVES ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h1 class="big" style="font-family:Poppins;font-weight:700;text-transform:none;font-size:72px;text-align:right;margin-top:60px">RAG in<br><em style="color:var(--magenta);font-style:normal">three moves</em></h1>
+    <div style="position:absolute;top:30px;left:200px;width:400px"><div class="card" style="display:flex;gap:20px;align-items:center"><div class="step" style="margin:0"><div class="n" style="width:70px;height:70px;font-size:28px">1</div></div><div><h3 style="color:var(--magenta)">Retrieve</h3><p>Find the chunks closest to the question</p></div></div></div>
+    <div style="position:absolute;top:290px;left:470px;width:400px"><div class="card" style="display:flex;gap:20px;align-items:center"><div class="step" style="margin:0"><div class="n" style="width:70px;height:70px;font-size:28px;background:var(--pink)">2</div></div><div><h3 style="color:var(--magenta)">Augment</h3><p>Add those chunks to the prompt as context</p></div></div></div>
+    <div style="position:absolute;top:530px;left:760px;width:400px"><div class="card" style="display:flex;gap:20px;align-items:center"><div class="step" style="margin:0"><div class="n" style="width:70px;height:70px;font-size:28px;background:var(--purple2)">3</div></div><div><h3 style="color:var(--purple)">Generate</h3><p>Gemini answers from that context only</p></div></div></div>
+    <div style="position:absolute;left:0;top:520px;width:520px"><p style="font-weight:700;font-style:italic;font-size:22px">Retrieval-Augmented Generation</p><p class="lead" style="font-size:21px">No retraining: the model gets the right pages of your document at question time.</p></div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">7</div>
+</section>
+
+<!-- ============ 8. TYPES OF RAG OVERVIEW ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Types of RAG: a <em>ladder</em>, not a menu</h2>
+    <div class="row" style="margin-top:40px;align-items:flex-end">
+      <div class="col card" style="height:250px"><span class="badge m">0</span><h3 style="margin-top:12px">Naive RAG</h3><p>Chunk → embed → top-k → generate</p><p class="note" style="margin-top:8px">← today's app</p></div>
+      <div class="col card" style="height:300px"><span class="badge m">1</span><h3 style="margin-top:12px">Advanced RAG</h3><p>+ query rewriting, hybrid search, rerank, compression</p></div>
+      <div class="col card" style="height:350px"><span class="badge m">2</span><h3 style="margin-top:12px">Modular RAG</h3><p>Swappable modules: routing, fusion, memory</p></div>
+      <div class="col card" style="height:400px"><span class="badge m">3</span><h3 style="margin-top:12px">Agentic RAG</h3><p>Plan → retrieve → critique → retry</p></div>
+      <div class="col card m" style="height:450px"><span class="badge">4</span><h3 style="margin-top:12px">Ontology-Augmented (OAG)</h3><p>Answers constrained by a formal knowledge schema</p></div>
+    </div>
+    <div class="tip" style="margin-top:30px"><b>Every step up</b> adds accuracy <i>and</i> latency and cost. Start naive, measure, climb only when your evaluation says so.</div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026 · Diagrams adapted from "From RAG to OAG" (Medium)</div><div class="num">8</div>
+</section>
+
+<!-- ============ 9. NAIVE ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <p class="kicker" style="margin-top:80px">Type 0</p>
+    <h2 style="margin-top:6px">Naive RAG: <em>the baseline</em></h2>
+    <div class="diagram" style="margin-top:30px"><img src="../rag-1-naive.png"></div>
+    <div class="row" style="margin-top:36px">
+      <div class="col card"><h3>How it works</h3><p>Split documents into chunks, embed each into a vector, store them, then embed the question and fetch the top-k most similar chunks for the LLM.</p></div>
+      <div class="col card m"><h3>This is today's app</h3><p>Firestore holds the vectors; cosine similarity ranks them; Gemini generates. Simple, cheap, and good enough for one document.</p></div>
+      <div class="col card"><h3>Where it breaks</h3><p>Right answer ranked low; vague questions; many documents; questions that need reasoning across chunks.</p></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026 · Diagram: "From RAG to OAG" (Medium)</div><div class="num">9</div>
+</section>
+
+<!-- ============ 10. ADVANCED ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <p class="kicker" style="margin-top:80px">Type 1</p>
+    <h2 style="margin-top:6px">Advanced RAG: <em>retrieve better</em></h2>
+    <div class="flow" style="margin-top:50px">
+      <div class="b">Retrieval optimisation<small>query rewriting, expansion</small></div><span class="a">→</span>
+      <div class="b">Core search<small>vector similarity</small></div><span class="a">→</span>
+      <div class="b hi">Re-ranking / hybrid search<small>keyword + vector, cross-encoder</small></div><span class="a">→</span>
+      <div class="b">Post-retrieval compression<small>keep only what matters</small></div><span class="a">→</span>
+      <div class="b hi">Generation</div>
+    </div>
+    <div class="row" style="margin-top:56px">
+      <div class="col card"><h3>Fixes</h3><p>"The right chunk was retrieved but ranked 7th." Reranking pushes it to the top; hybrid search catches exact terms (names, codes) that vectors miss.</p></div>
+      <div class="col card p"><h3>Cost</h3><p>An extra model call (reranker) and more tokens per question. Worth it once you have many documents.</p></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026 · Based on "From RAG to OAG" (Medium)</div><div class="num">10</div>
+</section>
+
+<!-- ============ 11. MODULAR ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <p class="kicker" style="margin-top:80px">Type 2</p>
+    <h2 style="margin-top:6px">Modular RAG: <em>microservices for retrieval</em></h2>
+    <div class="row" style="margin-top:26px;align-items:center">
+      <div class="diagram" style="flex:1.5"><img src="../rag-3-modular.png"></div>
+      <div class="col">
+        <ul class="ticks"><li>The pipeline becomes <b>swappable modules</b>: index, pre-retrieval, retrieval, post-retrieval, generation, orchestration.</li><li><b>HyDE:</b> generate a hypothetical answer, search with that.</li><li><b>Routing / fusion / memory:</b> pick the right source, merge results, remember the conversation.</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026 · Diagram: "From RAG to OAG" (Medium)</div><div class="num">11</div>
+</section>
+
+<!-- ============ 12. AGENTIC ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <p class="kicker" style="margin-top:80px">Type 3</p>
+    <h2 style="margin-top:6px">Agentic RAG: <em>plan, retrieve, critique</em></h2>
+    <div class="row" style="margin-top:26px;align-items:center">
+      <div class="diagram" style="flex:1.4"><img src="../rag-4-agentic.png"></div>
+      <div class="col">
+        <ul class="ticks"><li>An agent <b>plans</b> which sources and tools to use.</li><li>After retrieving, it <b>critiques</b> the result: "not good enough → try again".</li><li>Only then does it <b>generate</b>.</li></ul>
+        <div class="tip" style="margin-top:20px"><b>Trade-off:</b> several LLM calls per question, so slower and pricier, but far better on multi-step questions.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026 · Diagram: "From RAG to OAG" (Medium)</div><div class="num">12</div>
+</section>
+
+<!-- ============ 13. OAG ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <p class="kicker" style="margin-top:80px">Type 4</p>
+    <h2 style="margin-top:6px">Ontology-Augmented Generation (OAG)</h2>
+    <div class="row" style="margin-top:22px;align-items:center">
+      <div class="diagram" style="flex:1.4"><img src="../rag-5-oag.png"></div>
+      <div class="col">
+        <ul class="ticks"><li>An <b>ontology</b> defines the domain's concepts, relationships and constraints (OWL / SHACL).</li><li>Retrieval and generation must <b>conform to that schema</b>, giving structured, verifiable facts.</li><li>Fits regulated domains: <b>health, finance, law</b>.</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026 · Diagram: "From RAG to OAG" (Medium)</div><div class="num">13</div>
+</section>
+
+<!-- ============ 14. SECTION: DEMO ============ -->
+<section class="slide dark">
+  <div class="logo"><span class="crown" style="color:#fff">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="arrows" style="top:52px;left:980px"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="section-num">02</div>
+  <div class="section-title"><h1>Live demo</h1><p>Chatting with a document, live in production</p></div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">14</div>
+</section>
+
+<!-- ============ 15. CASE STUDY ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <img src="img/case-study.png" style="position:absolute;right:90px;top:70px;height:760px;border-radius:18px;box-shadow:0 14px 40px rgba(74,29,110,.2)">
+  <div class="content" style="max-width:820px">
+    <p class="kicker" style="margin-top:80px">Our case study</p>
+    <h2 style="margin-top:6px">"Python for Data Engineering": <em>hard to read, easy to ask</em></h2>
+    <p class="lead" style="font-size:22px">30 resources, 6 areas, tiny text. Instead of squinting, we let AI read it for us and ask it questions.</p>
+    <div class="tip" style="margin-top:26px"><b>Real engineering snag:</b> the infographic is an <i>image</i>. A PDF of an image has <b>no extractable text</b>, so text RAG sees nothing. I transcribed it into a text PDF.<br><br><b>Production fix:</b> OCR or <b>multimodal RAG</b> (Gemini reads the image directly).</div>
+    <p class="note" style="margin-top:18px">Infographic: Abhisek Sahu, "Python for Data Engineering"</p>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">15</div>
+</section>
+
+<!-- ============ 16. DEMO QUESTIONS ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Demo: what we'll <em>ask it</em></h2>
+    <div class="row">
+      <div class="col"><p class="kicker">In the document → retrieval</p>
+        <div class="q">What are the six areas of the roadmap?</div>
+        <div class="q">Which tools are recommended for ETL and orchestration?</div>
+        <div class="q">Which Python libraries connect to databases?</div>
+        <div class="q">I'm a beginner. Where should I start?</div>
+        <div class="q">Where can I practise with real projects?</div>
+      </div>
+      <div class="col"><p class="kicker" style="color:var(--purple2)">Not in the document → grounding</p>
+        <div class="q no">What is the capital of France?</div>
+        <div class="q no">What does the roadmap recommend for Apache Kafka?</div>
+        <div class="card m" style="margin-top:22px"><h3>Compare live</h3><p>Ask plain Gemini the Kafka question: it answers confidently. The RAG app says <b>"I don't know based on the provided document."</b> That's the difference.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">16</div>
+</section>
+
+<!-- ============ 17. ARCHITECTURE ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Architecture: from the browser to <em>Gemini</em> and back</h2>
+    <div style="display:grid;grid-template-columns:1fr 70px 1.1fr 70px 1fr;align-items:center;margin-top:50px;gap:0">
+      <div class="card m" style="text-align:center"><h3>Angular</h3><p>Landing + chat pages<br>Firebase Hosting / Vercel CDN</p></div>
+      <div class="flow"><span class="a" style="margin:auto">⇄</span></div>
+      <div class="card p" style="text-align:center;padding:40px 30px"><h3>Backend functions</h3><p><span class="mono" style="color:#f2a6d6">ensureRagIndex</span> · <span class="mono" style="color:#f2a6d6">chatWithRag</span><br>the hub: talks to both →</p></div>
+      <div style="display:flex;flex-direction:column;gap:60px;align-items:center"><span class="a" style="color:var(--magenta);font-size:30px;font-weight:700">⇄</span><span class="a" style="color:var(--magenta);font-size:30px;font-weight:700">⇄</span></div>
+      <div style="display:flex;flex-direction:column;gap:30px"><div class="card" style="text-align:center"><h3>Gemini API</h3><p>gemini-embedding-001<br>gemini-3.5-flash-lite (+ fallbacks)</p></div><div class="card" style="text-align:center"><h3>Firestore</h3><p>rag_index status<br>rag_chunks text + vectors</p></div></div>
+    </div>
+    <p class="note" style="margin-top:40px">The browser never sees the Gemini key: only the backend calls Gemini.</p>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">17</div>
+</section>
+
+<!-- ============ 18. STACK ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">The tech stack: <em>why each piece</em></h2>
+    <div class="row" style="margin-top:30px">
+      <div class="col card m" style="height:420px"><span class="badge">01</span><h3 style="font-size:32px;margin-top:14px">Angular</h3><p><b>Presentation.</b> TypeScript, standalone components, dependency injection. Strong structure for teams.</p></div>
+      <div class="col card p" style="height:420px"><span class="badge m">02</span><h3 style="font-size:32px;margin-top:14px">Firebase</h3><p><b>Backend in one console:</b> Functions, Firestore, Auth, Hosting, Secret Manager, Emulator Suite.</p></div>
+      <div class="col card m" style="height:420px"><span class="badge">03</span><h3 style="font-size:32px;margin-top:14px">Gemini</h3><p><b>The AI logic.</b> Embeddings turn text into vectors; a fast Flash-Lite model writes grounded answers.</p></div>
+      <div class="col card p" style="height:420px"><span class="badge m">04</span><h3 style="font-size:32px;margin-top:14px">Firestore</h3><p><b>NoSQL document DB</b> (not SQL): index status + chunk text + embeddings.</p></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">18</div>
+</section>
+
+<!-- ============ 19. SECTION: CODE ============ -->
+<section class="slide dark">
+  <div class="logo"><span class="crown" style="color:#fff">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="arrows" style="top:52px;left:980px"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="section-num">03</div>
+  <div class="section-title"><h1>Inside<br>the code</h1><p>Let's open the IDE</p></div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">19</div>
+</section>
+
+<!-- ============ 20. INGEST ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Step 1: <em>ingest</em> the PDF</h2>
+    <div class="row" style="margin-top:20px;align-items:flex-start">
+      <div class="code" style="flex:1.3"><span class="dots"><i style="background:#c2367f"></i><i style="background:#d9a6d9"></i><i style="background:#8b5cb8"></i>functions/src/index.ts</span><span class="c">// read + fingerprint</span>
+<span class="w">const</span> pdf = <span class="w">await</span> fs.readFile(STORY_PDF_PATH);
+<span class="w">const</span> pdfSha256 = sha256Hex(pdf);
+
+<span class="c">// skip work if this exact file is indexed</span>
+<span class="w">if</span> (doc.status === <span class="y">'ready'</span> &amp;&amp;
+    doc.pdfSha256 === pdfSha256) <span class="w">return</span>;
+
+<span class="w">const</span> parser = <span class="w">new</span> PDFParse({ data: pdf });
+<span class="w">const</span> { text } = <span class="w">await</span> parser.getText();</div>
+      <div class="col">
+        <div class="step"><div class="n">1</div><div><h4>Read</h4><p>The PDF ships with the function in <span class="mono">functions/assets/</span>.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Content hashing</h4><p>SHA-256 of the bytes = a fingerprint. Same file → <b>no re-embedding</b>, no extra cost.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>Extract text</h4><p><span class="mono">PDFParse({ data })</span> → plain text. (Image-only PDFs return nothing.)</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">20</div>
+</section>
+
+<!-- ============ 21. CHUNK ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Step 2: <em>chunk</em> the text</h2>
+    <div class="row" style="margin-top:20px;align-items:flex-start">
+      <div class="code" style="flex:1.4"><span class="dots"><i style="background:#c2367f"></i><i style="background:#d9a6d9"></i><i style="background:#8b5cb8"></i>functions/src/index.ts (excerpt)</span><span class="w">function</span> chunkText(text: string,
+    chunkSize = <span class="y">1200</span>, overlap = <span class="y">200</span>) {
+  <span class="w">const</span> cleaned = text.replace(<span class="y">/\s+/g</span>, <span class="y">' '</span>).trim();
+  <span class="w">const</span> chunks: string[] = [];
+  <span class="w">let</span> i = <span class="y">0</span>;
+  <span class="w">while</span> (i &lt; cleaned.length) {
+    <span class="w">const</span> end = Math.min(i + chunkSize, cleaned.length);
+    chunks.push(cleaned.slice(i, end).trim());
+    <span class="w">if</span> (end === cleaned.length) <span class="w">break</span>;
+    i = Math.max(<span class="y">0</span>, end - overlap); <span class="c">// step back</span>
+  }
+  <span class="w">return</span> chunks;
+}</div>
+      <div class="col">
+        <div class="step"><div class="n">1</div><div><h4>Clean</h4><p>Collapse all whitespace to single spaces.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Slice</h4><p>Windows of 1,200 characters: small enough to be specific, big enough for context.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>Overlap</h4><p>Step back 200 characters so ideas aren't cut in half at a boundary.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">21</div>
+</section>
+
+<!-- ============ 22. EMBED ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Step 3: <em>embed</em> every chunk</h2>
+    <p class="lead" style="font-size:22px">An <b>embedding</b> turns text into a vector (a list of numbers) where <b>closeness = similar meaning</b>.</p>
+    <div class="row" style="margin-top:34px">
+      <div class="col card m"><h3 style="font-size:34px">embed</h3><p><b>gemini-embedding-001</b><br>one call per chunk</p></div>
+      <div class="col card p"><h3 style="font-size:34px">store</h3><p><b>rag_chunks</b><br>pdfSha256, chunkIndex, text, embedding</p></div>
+      <div class="col card m"><h3 style="font-size:34px">ready</h3><p><b>rag_index/default</b><br>building → ready (or error)</p></div>
+    </div>
+    <div class="row" style="margin-top:30px">
+      <div class="col tip"><b>Idempotency:</b> chunk IDs are <span class="mono">{sha}_{chunkIndex}</span>, so re-running the indexer <b>overwrites</b> instead of duplicating.</div>
+      <div class="col tip"><b>State machine:</b> the UI polls the status, so users see "Building…" instead of a frozen screen.</div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">22</div>
+</section>
+
+<!-- ============ 23. RETRIEVE ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Step 4: <em>retrieve</em> the closest chunks</h2>
+    <div class="row" style="margin-top:20px;align-items:flex-start">
+      <div class="code" style="flex:1.45"><span class="dots"><i style="background:#c2367f"></i><i style="background:#d9a6d9"></i><i style="background:#8b5cb8"></i>chatWithRag (excerpt)</span><span class="c">// 1. embed the question with the SAME model</span>
+<span class="w">const</span> q = <span class="w">await</span> embedText(genAI, userMessage);
+
+<span class="c">// 2. only chunks from the CURRENT pdf</span>
+<span class="w">const</span> snap = <span class="w">await</span> db.collection(<span class="y">'rag_chunks'</span>)
+  .where(<span class="y">'pdfSha256'</span>, <span class="y">'=='</span>, pdfSha256).get();
+
+<span class="c">// 3. score + keep top-k (capped at 12)</span>
+<span class="w">const</span> top = snap.docs.map(d =&gt; ({ ...d.data(),
+    score: cosineSimilarity(q, d.data().embedding) }))
+  .sort((a, b) =&gt; b.score - a.score)
+  .slice(<span class="y">0</span>, safeTopK);</div>
+      <div class="col">
+        <div class="step"><div class="n">1</div><div><h4>Embed</h4><p>Question → vector, same model as the chunks.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Filter</h4><p>By fingerprint, so an old PDF can't leak into answers.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>Cosine similarity → top-k</h4><p>The angle between vectors; keep the best 6.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">23</div>
+</section>
+
+<!-- ============ 24. GENERATE ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Step 5: <em>generate</em> a grounded answer</h2>
+    <div class="row" style="margin-top:20px;align-items:flex-start">
+      <div class="code" style="flex:1.3;white-space:pre-wrap"><span class="dots"><i style="background:#c2367f"></i><i style="background:#d9a6d9"></i><i style="background:#8b5cb8"></i>the prompt</span><span class="w">You are a helpful assistant that answers questions using ONLY the provided document excerpts.
+If the answer cannot be found in the excerpts, say: "I don't know based on the provided document."</span>
+
+Question:
+${userMessage}
+
+Document excerpts:
+${contextParts}   <span class="c">// ≤ 12,000 chars</span></div>
+      <div class="col">
+        <div class="step"><div class="n">1</div><div><h4>Context budget</h4><p>Cap the excerpts at 12,000 characters: predictable cost and latency.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Grounding prompt</h4><p>"ONLY the excerpts" + an explicit escape hatch: your cheapest anti-hallucination tool.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>Return sources</h4><p><span class="mono">{ answer, sources }</span>: the chunks used, ready to cite.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">24</div>
+</section>
+
+<!-- ============ 25. SAMPLE VS PRODUCTION ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:60px;font-size:46px">Sample code vs <em>production code</em></h2>
+    <table style="margin-top:8px">
+      <tr><th style="width:15%">Step</th><th style="width:31%">Sample (codelab)</th><th style="width:31%">Production (my repo)</th><th>Why it matters</th></tr>
+      <tr><td>Ingest</td><td>Re-reads + re-embeds every call</td><td>SHA-256 fingerprint, skip if unchanged</td><td>Don't pay twice</td></tr>
+      <tr><td>Embed</td><td><span class="mono">.add()</span>: random IDs</td><td>Deterministic <span class="mono">{sha}_{i}</span> IDs</td><td>Safe to retry</td></tr>
+      <tr><td>Retrieve</td><td>Scans every chunk</td><td>Filters by <span class="mono">pdfSha256</span>, top-k capped</td><td>No stale data</td></tr>
+      <tr><td>Generate</td><td>"Answer based on this excerpt"</td><td>ONLY-excerpts + "I don't know" + sources</td><td>Fewer hallucinations</td></tr>
+      <tr><td>Secrets</td><td><span class="mono">process.env</span> only</td><td>Function declares <span class="mono">secrets: [...]</span></td><td>Key never in code</td></tr>
+      <tr><td>Model</td><td>Hard-coded <span class="mono">gemini-1.5-flash</span> (retired)</td><td>Config + fallback chain + timeouts</td><td>Survives deprecations</td></tr>
+      <tr><td>Front end</td><td>Polls 30×, no error state</td><td>Error state, Retry, Send disabled until Ready</td><td>Users see failure</td></tr>
+    </table>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">25</div>
+</section>
+
+<!-- ============ 26. SELF REVIEW ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Code review: <em>what I'd fix next</em> in my own code</h2>
+    <div class="row" style="margin-top:30px">
+      <div class="col card"><span class="badge m">Bug</span><h3 style="margin-top:12px">Stuck "building"</h3><p>If the function times out mid-index, <span class="mono">catch</span> never runs, so status stays <i>building</i> forever.<br><b>Fix:</b> a lease with a timestamp + expiry.</p></div>
+      <div class="col card"><span class="badge m">Scale</span><h3 style="margin-top:12px">O(n) retrieval</h3><p>Every question loads every chunk: brute-force search.<br><b>Fix:</b> Firestore vector search (<span class="mono">findNearest</span>) or a managed vector index.</p></div>
+    </div>
+    <div class="row" style="margin-top:24px">
+      <div class="col card"><span class="badge m">Security</span><h3 style="margin-top:12px">Open endpoint</h3><p>Anyone who finds it can spend my Gemini quota.<br><b>Fix:</b> App Check + Firebase Auth + rate limits.</p></div>
+      <div class="col card"><span class="badge m">Efficiency</span><h3 style="margin-top:12px">Polling</h3><p>The UI asks every 2 s "ready yet?".<br><b>Fix:</b> a Firestore real-time listener (<span class="mono">onSnapshot</span>): fewer requests on mobile data.</p></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">26</div>
+</section>
+
+<!-- ============ 27. SECTION: PRODUCTION ============ -->
+<section class="slide dark">
+  <div class="logo"><span class="crown" style="color:#fff">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="arrows" style="top:52px;left:980px"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="section-num">04</div>
+  <div class="section-title"><h1>Production</h1><p>It works on my laptop. Now what?</p></div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">27</div>
+</section>
+
+<!-- ============ 28. LAPTOP → USERS ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">We build for <em>users</em>, not for our laptops</h2>
+    <p class="lead" style="font-size:22px">We're building tech for money, which means building for users. A product on <span class="mono">localhost</span> has zero users.</p>
+    <table style="margin-top:28px">
+      <tr><th style="width:24%"></th><th>Localhost (Emulator Suite)</th><th>Production</th></tr>
+      <tr><td>Who can use it</td><td>Only my laptop</td><td>Anyone with the URL</td></tr>
+      <tr><td>Data</td><td>In-memory, wiped on restart</td><td>Persistent in the cloud</td></tr>
+      <tr><td>Secrets</td><td>Local <span class="mono">.secret.local</span> file</td><td>Secret Manager / encrypted env vars</td></tr>
+      <tr><td>Uptime &amp; scale</td><td>While my laptop is awake</td><td>Managed, auto-scaled</td></tr>
+    </table>
+    <div class="tip" style="margin-top:26px"><b>Local-first is still a production practice:</b> <span class="mono">firebase emulators:start</span> lets you test Functions + Firestore before you deploy.</div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">28</div>
+</section>
+
+<!-- ============ 29. SECRETS ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Production-ready: the key lives in <em>Secret Manager</em></h2>
+    <div class="row" style="margin-top:20px;align-items:flex-start">
+      <div class="code" style="flex:1.4"><span class="dots"><i style="background:#c2367f"></i><i style="background:#d9a6d9"></i><i style="background:#8b5cb8"></i>terminal · functions/src/index.ts</span><span class="c"># store the key once</span>
+$ firebase functions:secrets:set GEMINI_API_KEY
+
+<span class="c">// declare it, or process.env stays EMPTY</span>
+<span class="w">export const</span> chatWithRag = onCall(
+  { secrets: [<span class="y">'GEMINI_API_KEY'</span>] },
+  <span class="w">async</span> (req) =&gt; {
+    <span class="w">const</span> key = process.env.GEMINI_API_KEY;
+    ...
+  });</div>
+      <div class="col">
+        <div class="step"><div class="n">1</div><div><h4>Set</h4><p>Paste the key from Google AI Studio once.</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Declare</h4><p>The function lists the secret: runtime injection. <b>The #1 bug people hit.</b></p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>Never commit</h4><p>No keys in code or git, and the browser never sees it.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">29</div>
+</section>
+
+<!-- ============ 30. MODEL FALLBACK ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Models get retired. Models get busy. <em>Plan for it.</em></h2>
+    <div class="row" style="margin-top:20px;align-items:flex-start">
+      <div class="col">
+        <p class="kicker">What happened this morning</p>
+        <div class="q"><b>404</b>: <span class="mono">gemini-2.5-flash</span> "no longer available to new users"</div>
+        <div class="q"><b>503</b>: <span class="mono">gemini-3.8-flash</span> "experiencing high demand", then hung</div>
+        <div class="q no"><b>200</b>: <span class="mono">gemini-3.5-flash-lite</span> answered in ~1.5 s</div>
+        <div class="tip" style="margin-top:20px"><b>Lesson:</b> model names belong in <b>config</b>, with a fallback chain and timeouts.</div>
+      </div>
+      <div class="code" style="flex:1.15;font-size:17px"><span class="dots"><i style="background:#c2367f"></i><i style="background:#d9a6d9"></i><i style="background:#8b5cb8"></i>generateWithFallback</span><span class="w">for</span> (<span class="w">const</span> model <span class="w">of</span> CHAT_MODELS) {
+  <span class="w">for</span> (<span class="w">let</span> attempt = <span class="y">0</span>; attempt &lt; <span class="y">2</span>; attempt++) {
+    <span class="w">try</span> {
+      <span class="w">return await</span> getModel(model,
+        { timeout: <span class="y">15000</span> }) <span class="c">// fail fast</span>
+        .generateContent(prompt);
+    } <span class="w">catch</span> (err) {
+      <span class="w">if</span> (![<span class="y">429</span>, <span class="y">500</span>, <span class="y">503</span>]
+          .includes(err.status)) <span class="w">break</span>;
+      <span class="w">await</span> backoff(attempt); <span class="c">// retry</span>
+    }
+  }
+}</div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">30</div>
+</section>
+
+<!-- ============ 31. SHIPPING UNDER CONSTRAINTS ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Shipping under constraints: <em>billing declined</em></h2>
+    <p class="lead" style="font-size:22px">Cloud Functions need the <b>Blaze</b> plan, and my card was declined. Same pipeline, different runtime:</p>
+    <div class="row" style="margin-top:26px">
+      <div class="col card"><h3>Firebase path</h3><ul class="ticks"><li>Cloud Functions (Blaze)</li><li>Firestore for chunks + vectors</li><li>Index built on first request</li><li>Secret Manager</li></ul></div>
+      <div class="col card m"><h3>What I shipped: serverless on Vercel (free)</h3><ul class="ticks"><li>Same retrieve → augment → generate code</li><li>Embeddings <b>precomputed at build time</b> (25 KB)</li><li>No DB reads per question → <b>~2 s answers</b></li><li>Key stored as an encrypted env var</li></ul></div>
+    </div>
+    <div class="tip" style="margin-top:24px"><b>Trade-off:</b> no database = faster + free, but a new document means a redeploy. Production-ready is about <b>shipping under real constraints</b>.</div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">31</div>
+</section>
+
+<!-- ============ 32. AUTHN / AUTHZ ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Different users, different powers: <em>AuthN &amp; AuthZ</em></h2>
+    <div class="row" style="margin-top:24px">
+      <div class="col card p"><h3>Authentication: who are you?</h3><p><b>Firebase Auth</b>: email, Google, phone sign-in. Tokens verified automatically in callable functions.</p></div>
+      <div class="col card m"><h3>Authorisation: what may you do?</h3><p><b>Custom claims</b> (e.g. <span class="mono" style="color:#fff">admin: true</span>) + <b>Security Rules</b>: customers read their chats; admins manage documents.</p></div>
+      <div class="col card p"><h3>Abuse: are you my app?</h3><p><b>App Check</b> rejects requests that don't come from your real app: protects your AI quota.</p></div>
+    </div>
+    <table style="margin-top:30px">
+      <tr><th style="width:22%">Alternative</th><th>Strength</th><th>Consider when</th></tr>
+      <tr><td>Supabase</td><td>Postgres + pgvector + row-level security</td><td>You want SQL and vectors in one DB</td></tr>
+      <tr><td>AWS Amplify</td><td>Deep AWS integration (Cognito)</td><td>Your org already runs on AWS</td></tr>
+      <tr><td>Appwrite</td><td>Open source, self-hostable</td><td>Data residency / own infrastructure</td></tr>
+    </table>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">32</div>
+</section>
+
+<!-- ============ 33. COST LATENCY DOWNTIME SSA ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">The four questions every <em>production</em> review asks</h2>
+    <div class="row" style="margin-top:26px">
+      <div class="col card m" style="height:470px"><h3 style="font-size:30px">Cost</h3><ul class="ticks"><li>Functions need Blaze</li><li>Free Gemini tier is rate-limited</li><li>Budget alerts, App Check, per-user limits</li></ul></div>
+      <div class="col card p" style="height:470px"><h3 style="font-size:30px">Latency</h3><ul class="ticks"><li>Cold starts ("app is waking up")</li><li>Keep 1 instance warm (costs money)</li><li>Fast models, small prompts, show progress</li></ul></div>
+      <div class="col card m" style="height:470px"><h3 style="font-size:30px">Downtime</h3><ul class="ticks"><li>Managed SLA you don't build</li><li>Preview deploys, one-click rollback</li><li>Model retirement is an outage: fallback chain</li></ul></div>
+      <div class="col card p" style="height:470px"><h3 style="font-size:30px">Unreliable networks (SSA)</h3><ul class="ticks"><li>App download ≈ 85 kB compressed</li><li>Retries with backoff</li><li>Offline persistence; pick a nearby region</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">33</div>
+</section>
+
+<!-- ============ 34. INDEX STATE ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px;text-align:center">Production-ready: always know the <em>state</em> of your index</h2>
+    <div style="margin:40px 120px 0">
+      <div class="card m" style="margin-bottom:24px"><span class="badge">01 Status</span><p style="font-size:22px;margin-top:10px"><span class="mono" style="color:#fff">rag_index/default</span> tracks building → ready, or error with the message.</p></div>
+      <div class="card p" style="margin:0 0 24px 160px"><span class="badge m">02 Fingerprint</span><p style="font-size:22px;margin-top:10px">pdfSha256 is saved on the index and on every chunk: you always know which document answered.</p></div>
+      <div class="card m"><span class="badge">03 Errors</span><p style="font-size:22px;margin-top:10px">On failure: write status 'error' + the message, then throw a typed <span class="mono" style="color:#fff">HttpsError</span> the UI can display.</p></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">34</div>
+</section>
+
+<!-- ============ 35. THRIVE BUILD GOVERN ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Beyond systems: <em>Thrive · Build · Govern</em></h2>
+    <div class="row" style="margin-top:30px">
+      <div class="col card p" style="height:500px"><h3 style="font-size:40px;font-family:Anton,Impact;font-weight:400;letter-spacing:1px">BUILD</h3><p class="kicker" style="color:var(--lilac)">The product</p><ul class="ticks"><li>Clear architecture, idempotent jobs</li><li>Test locally first (emulators)</li><li>Evaluate answers, don't assume</li></ul></div>
+      <div class="col card m" style="height:500px"><h3 style="font-size:40px;font-family:Anton,Impact;font-weight:400;letter-spacing:1px">GOVERN</h3><p class="kicker" style="color:var(--lilac)">The guardrails</p><ul class="ticks"><li>Secrets out of code</li><li>AuthN / AuthZ, App Check</li><li>Cost controls; know what data goes to the model</li></ul></div>
+      <div class="col card p" style="height:500px"><h3 style="font-size:40px;font-family:Anton,Impact;font-weight:400;letter-spacing:1px">THRIVE</h3><p class="kicker" style="color:var(--lilac)">You + the product over time</p><ul class="ticks"><li>Maintenance: models get retired</li><li>Ship under constraints, adapt</li><li>Keep learning as the tech moves</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">35</div>
+</section>
+
+<!-- ============ 36. TROUBLESHOOTING ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div style="position:absolute;left:274px;top:0;width:418px;height:734px;background:var(--magenta)"></div>
+  <div style="position:absolute;left:470px;top:404px;width:294px;height:308px;background:#fff;border:2px solid var(--magenta);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px"><span class="mono" style="font-size:24px;font-weight:600">"Missing Gemini API key"</span><span style="font-size:17px;margin-top:8px">= secret set but not declared</span></div>
+  <div class="content" style="margin-left:700px">
+    <h2 style="margin-top:70px">Troubleshooting <em>tips</em></h2>
+    <p class="lead" style="font-size:20px">Every one of these happened while preparing this talk.</p>
+    <ul class="ticks" style="margin-top:14px">
+      <li style="font-size:20px"><b>Deploy fails?</b> Functions need Blaze. Declined card? Try a card enabled for online payments.</li>
+      <li style="font-size:20px"><b>404 model not found?</b> The model was retired: update config.</li>
+      <li style="font-size:20px"><b>503 / timeouts?</b> Model overloaded: fallback chain + timeouts.</li>
+      <li style="font-size:20px"><b>Index has 0 chunks?</b> Your PDF is an image: needs OCR.</li>
+      <li style="font-size:20px"><b>Emulator won't load?</b> Install Java; raise the discovery timeout.</li>
+      <li style="font-size:20px"><b>Chat errors?</b> Check Functions → Logs.</li>
+    </ul>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">36</div>
+</section>
+
+<!-- ============ 37. NEXT ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div class="content">
+    <h2 style="margin-top:70px">Where to take it <em>next</em></h2>
+    <div class="row" style="margin-top:30px">
+      <div class="col card m"><h3>Already done ✓</h3><ul class="ticks"><li>Cites source chunks</li><li>Admits when it doesn't know</li><li>Survives model outages</li></ul></div>
+      <div class="col card"><h3>Scale up</h3><ul class="ticks"><li>Managed vector index (Firestore <span class="mono">findNearest</span>)</li><li>Reranking (Advanced RAG)</li><li>Upload your own PDF</li></ul></div>
+      <div class="col card p"><h3>Lock it down</h3><ul class="ticks"><li>Sign-in + per-user chats</li><li>App Check + rate limits</li><li>Evaluation set in CI</li></ul></div>
+      <div class="col card"><h3>Go agentic</h3><ul class="ticks"><li>Agents: plan, use tools, keep memory</li><li><b>ADK</b> + <b>MCP</b> on Google Cloud</li><li>Containerise (Cloud Run)</li><li>Multimodal RAG</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">37</div>
+</section>
+
+<!-- ============ 38. TRY IT ============ -->
+<section class="slide">
+  <div class="logo"><span class="crown">♛</span><b>WOMEN IN TECH</b><small>SUMMIT KENYA</small></div><div class="squares"></div>
+  <div style="position:absolute;left:0;right:0;top:110px;height:420px;background:#e6def3"></div>
+  <div class="content">
+    <div class="row" style="margin-top:80px;align-items:center">
+      <div class="card" style="flex:none;padding:20px"><img src="../qr-live-app.png" style="width:330px;height:330px;display:block"></div>
+      <div class="col card" style="padding:40px">
+        <h3 style="color:var(--magenta);font-size:38px">Scan &amp; try it live</h3>
+        <p class="mono" style="font-size:34px;font-weight:600;margin:10px 0">bwai26-rag.vercel.app</p>
+        <p style="font-size:21px">Ask it about Python for Data Engineering, then try to make it hallucinate. Tell me what you find!</p>
+        <p style="font-size:19px;margin-top:16px;color:var(--purple)"><b>Codelab:</b> barch-3891d-codelab.web.app &nbsp;·&nbsp; the simple version to build yourself</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:40px;margin-top:70px">
+      <span style="background:var(--magenta);color:#fff;border-radius:40px;padding:18px 44px;font-weight:600;font-style:italic;font-size:22px;box-shadow:0 10px 30px rgba(163,48,122,.3)">Connect on LinkedIn: Morara Millicent</span>
+      <h2 style="margin:0;font-size:58px">Try it <em>yourself</em></h2>
+    </div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">38</div>
+</section>
+
+<!-- ============ 39. THANK YOU ============ -->
+<section class="slide">
+  <div style="position:absolute;left:0;right:0;top:0;height:430px;background:var(--purple)"></div>
+  <div class="logo" style="color:#fff"><span class="crown" style="color:#fff">♛</span><b>WOMEN IN TECH</b><small style="color:var(--lilac)">SUMMIT KENYA</small></div>
+  <img src="img/p2-5.png" style="position:absolute;left:326px;top:66px;width:300px;height:300px;object-fit:cover;object-position:top;border:5px solid var(--magenta);border-radius:22px">
+  <div style="position:absolute;right:60px;top:60px;font-family:Anton,Impact;font-size:250px;color:#fff;line-height:1">Q &amp; A</div>
+  <div style="position:absolute;right:70px;top:380px;background:var(--magenta);color:#fff;border-radius:40px;padding:20px 80px;font-style:italic;font-weight:600;font-size:21px">Thank you for joining. Questions welcome!</div>
+  <div style="position:absolute;left:66px;top:520px"><h1 class="big" style="font-size:150px;text-transform:none">Thank You!</h1><p style="color:var(--magenta);font-weight:700;font-size:21px;margin-top:10px">Building Production-Ready RAG Apps · Angular, Gemini &amp; Firebase</p></div>
+  <div style="position:absolute;left:846px;top:510px;display:grid;grid-template-columns:300px 300px;gap:26px 0;font-size:18px">
+    <div><b style="font-size:21px;color:var(--purple)">Speaker</b><br>Morara Millicent</div>
+    <div><b style="font-size:21px;color:var(--purple)">Event</b><br>Women in Tech Summit Kenya 2026</div>
+    <div><b style="font-size:21px;color:var(--purple)">Role</b><br>Data Scientist &amp; MLOps Engineer</div>
+    <div><b style="font-size:21px;color:var(--purple)">Live app</b><br>bwai26-rag.vercel.app</div>
+  </div>
+  <div class="foot">#WomeninTechSummitKenya2026</div><div class="num">39</div>
+</section>
+
+</body>
+</html>
